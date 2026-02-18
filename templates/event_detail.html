@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Event {{ event.id }} - hooksmith{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <div>
+        <a href="/">&larr; Back to events</a>
+        <h2 style="margin:0.5rem 0 0 0;">Event <span class="mono">{{ event.id }}</span></h2>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+        <button id="replay-btn"
+                hx-post="/api/events/{{ event.id }}/replay"
+                hx-target="#replay-result"
+                hx-swap="innerHTML"
+                hx-indicator="#replay-spinner">
+            Replay
+        </button>
+        <button class="outline" onclick="copyClipboard('curl-output')">Copy cURL</button>
+        <button class="outline secondary"
+                hx-delete="/api/events/{{ event.id }}"
+                hx-confirm="Delete this event?"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful) window.location='/'">
+            Delete
+        </button>
+    </div>
+</div>
+
+<div class="grid">
+    <article>
+        <header><strong>Metadata</strong></header>
+        <table>
+            <tr><td><strong>Source</strong></td><td>{{ event.source }}</td></tr>
+            <tr><td><strong>Method</strong></td><td class="mono">{{ event.method }}</td></tr>
+            <tr><td><strong>Content-Type</strong></td><td class="mono">{{ event.content_type }}</td></tr>
+            <tr><td><strong>Status</strong></td><td><span class="badge badge-{{ event.status }}">{{ event.status }}</span></td></tr>
+            <tr>
+                <td><strong>HMAC</strong></td>
+                <td>
+                    {% match event.hmac_valid %}
+                        {% when Some with (1) %}
+                            <span class="badge badge-hmac-valid">valid</span>
+                        {% when Some with (0) %}
+                            <span class="badge badge-hmac-invalid">invalid</span>
+                        {% when _ %}
+                            <span class="badge badge-hmac-unchecked">not checked</span>
+                    {% endmatch %}
+                </td>
+            </tr>
+            <tr><td><strong>Remote Addr</strong></td><td class="mono">{{ event.remote_addr.as_deref().unwrap_or("-") }}</td></tr>
+            {% if !event.query_string.is_empty() %}
+            <tr><td><strong>Query String</strong></td><td class="mono">{{ event.query_string }}</td></tr>
+            {% endif %}
+            <tr><td><strong>Created</strong></td><td>{{ event.created_at }}</td></tr>
+            {% if let Some(fwd) = event.forwarded_at.as_deref() %}
+            <tr><td><strong>Forwarded</strong></td><td>{{ fwd }}</td></tr>
+            {% endif %}
+        </table>
+    </article>
+</div>
+
+<article>
+    <header><strong>Headers</strong></header>
+    <pre><code>{{ headers_pretty }}</code></pre>
+</article>
+
+<article>
+    <header><strong>Body</strong> <small class="text-muted">({{ event.body.len() }} bytes)</small></header>
+    {% if let Some(pretty) = body_pretty.as_deref() %}
+    <pre><code>{{ pretty }}</code></pre>
+    {% else if let Some(text) = body_text.as_deref() %}
+    <pre><code>{{ text }}</code></pre>
+    {% else %}
+    <p class="text-muted">Binary body ({{ event.body.len() }} bytes)</p>
+    {% endif %}
+</article>
+
+<article>
+    <header><strong>cURL Command</strong></header>
+    <pre id="curl-output"><code hx-get="/api/events/{{ event.id }}/curl" hx-trigger="load" hx-swap="innerHTML">Loading...</code></pre>
+</article>
+
+<article>
+    <header><strong>Replay Log</strong></header>
+    <div id="replay-result">
+        <span id="replay-spinner" class="htmx-indicator">Replaying...</span>
+    </div>
+    {% if replays.is_empty() %}
+    <p class="text-muted">No replays yet.</p>
+    {% else %}
+    <table role="grid">
+        <thead>
+            <tr><th>ID</th><th>Target</th><th>Status</th><th>Duration</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+            {% for r in &replays %}
+            <tr>
+                <td class="mono">{{ r.id[..8] }}...</td>
+                <td class="mono" style="max-width:300px; overflow:hidden; text-overflow:ellipsis;">{{ r.target_url }}</td>
+                <td>
+                    {% match r.status_code %}
+                        {% when Some with (code) %}
+                            <span class="badge {% if *code >= 200 && *code < 300 %}badge-forwarded{% else %}badge-failed{% endif %}">{{ code }}</span>
+                        {% when None %}
+                            {% if let Some(err) = r.error_message.as_deref() %}
+                            <span class="badge badge-failed" title="{{ err }}">error</span>
+                            {% else %}
+                            <span class="badge badge-hmac-unchecked">-</span>
+                            {% endif %}
+                    {% endmatch %}
+                </td>
+                <td class="mono">{% if let Some(ms) = r.duration_ms %}{{ ms }}ms{% else %}-{% endif %}</td>
+                <td class="text-muted">{{ r.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</article>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyClipboard(id) {
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.innerText).then(() => {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = 'Copied to clipboard!';
+        document.getElementById('toast-container').appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    });
+}
+</script>
+{% endblock %}

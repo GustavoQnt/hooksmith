@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Events - hooksmith{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h2 style="margin:0;">Events <small class="text-muted">({{ total }})</small></h2>
+    <form method="get" action="/" style="display:flex; gap:0.5rem; margin:0;">
+        <input type="text" name="source" placeholder="Filter by source..." value="{{ source_filter }}" style="margin:0; padding:0.4rem 0.75rem;">
+        <button type="submit" style="margin:0; padding:0.4rem 1rem;">Filter</button>
+        {% if !source_filter.is_empty() %}
+        <a href="/" role="button" class="outline" style="margin:0; padding:0.4rem 1rem;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if events.is_empty() %}
+<p class="text-muted">No events yet. Send a webhook to <code>/hook/&lt;source&gt;</code> to get started.</p>
+{% else %}
+<div style="overflow-x:auto;">
+<table role="grid">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>HMAC</th>
+            <th>Size</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for event in &events %}
+        <tr class="event-row" style="cursor:pointer;" onclick="window.location='/events/{{ event.id }}'">
+            <td class="mono">{{ event.id[..8] }}...</td>
+            <td><strong>{{ event.source }}</strong></td>
+            <td class="mono">{{ event.content_type }}</td>
+            <td>
+                <span class="badge badge-{{ event.status }}">{{ event.status }}</span>
+            </td>
+            <td>
+                {% match event.hmac_valid %}
+                    {% when Some with (1) %}
+                        <span class="badge badge-hmac-valid">valid</span>
+                    {% when Some with (0) %}
+                        <span class="badge badge-hmac-invalid">invalid</span>
+                    {% when _ %}
+                        <span class="badge badge-hmac-unchecked">-</span>
+                {% endmatch %}
+            </td>
+            <td class="mono">{{ event.body_size }}B</td>
+            <td class="text-muted">{{ event.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<div style="display:flex; justify-content:space-between; margin-top:1rem;">
+    {% if has_prev %}
+    <a href="/?page={{ page - 1 }}&per_page={{ per_page }}&source={{ source_filter }}" role="button" class="outline">&larr; Previous</a>
+    {% else %}
+    <span></span>
+    {% endif %}
+    <span class="text-muted">Page {{ page }}</span>
+    {% if has_next %}
+    <a href="/?page={{ page + 1 }}&per_page={{ per_page }}&source={{ source_filter }}" role="button" class="outline">Next &rarr;</a>
+    {% else %}
+    <span></span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+<tr class="event-row" style="cursor:pointer;" onclick="window.location='/events/{{ event.id }}'">
+    <td class="mono">{{ event.id[..8] }}...</td>
+    <td><strong>{{ event.source }}</strong></td>
+    <td class="mono">{{ event.content_type }}</td>
+    <td>
+        <span class="badge badge-{{ event.status }}">{{ event.status }}</span>
+    </td>
+    <td>
+        {% match event.hmac_valid %}
+            {% when Some with (1) %}
+                <span class="badge badge-hmac-valid">valid</span>
+            {% when Some with (0) %}
+                <span class="badge badge-hmac-invalid">invalid</span>
+            {% when _ %}
+                <span class="badge badge-hmac-unchecked">-</span>
+        {% endmatch %}
+    </td>
+    <td class="mono">{{ event.body_size }}B</td>
+    <td class="text-muted">{{ event.created_at }}</td>
+</tr>
