@@ -1,0 +1,9 @@
+/target
+hooksmith.db
+hooksmith.db-wal
+hooksmith.db-shm
+hooksmith.toml
+.env
+data/*
+!data/.gitkeep
+*.exe
