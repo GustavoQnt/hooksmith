@@ -1,0 +1,25 @@
+services:
+  hooksmith:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hooksmith:local
+    container_name: hooksmith
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      HOOKSMITH_HOST: 0.0.0.0
+      HOOKSMITH_PORT: 3000
+      HOOKSMITH_DATABASE_URL: sqlite://data/hooksmith.db
+      HOOKSMITH_ADMIN_TOKEN: ${HOOKSMITH_ADMIN_TOKEN:-change-me}
+      HOOKSMITH_MAX_BODY_BYTES: ${HOOKSMITH_MAX_BODY_BYTES:-1048576}
+      HOOKSMITH_MAX_HEADER_BYTES: ${HOOKSMITH_MAX_HEADER_BYTES:-16384}
+      HOOKSMITH_MAX_HEADER_COUNT: ${HOOKSMITH_MAX_HEADER_COUNT:-128}
+      HOOKSMITH_UPSTREAM_TIMEOUT_MS: ${HOOKSMITH_UPSTREAM_TIMEOUT_MS:-10000}
+      HOOKSMITH_UPSTREAM_RETRIES: ${HOOKSMITH_UPSTREAM_RETRIES:-1}
+      HOOKSMITH_RETENTION_DAYS: ${HOOKSMITH_RETENTION_DAYS:-30}
+      HOOKSMITH_REPLAY_TARGET_ALLOWLIST: ${HOOKSMITH_REPLAY_TARGET_ALLOWLIST:-}
+    volumes:
+      - ./data:/app/data
+      - ./hooksmith.toml:/app/hooksmith.toml:ro

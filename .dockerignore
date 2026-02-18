@@ -1,0 +1,10 @@
+target
+.git
+.gitignore
+hooksmith.db
+hooksmith.db-wal
+hooksmith.db-shm
+data
+hooksmith.toml
+.env
+rustup-init.exe
