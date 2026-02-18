@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}hooksmith{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+        :root {
+            --pico-font-size: 14px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-received { background: var(--pico-primary-background); color: var(--pico-primary-inverse); }
+        .badge-forwarded { background: #2d8a4e; color: #fff; }
+        .badge-failed { background: #c33; color: #fff; }
+        .badge-hmac-valid { background: #2d8a4e; color: #fff; }
+        .badge-hmac-invalid { background: #c33; color: #fff; }
+        .badge-hmac-unchecked { background: #666; color: #fff; }
+        pre {
+            max-height: 400px;
+            overflow: auto;
+            font-size: 0.8rem;
+        }
+        .mono { font-family: monospace; font-size: 0.85rem; }
+        .text-muted { opacity: 0.6; }
+        .event-row:hover { background: rgba(255,255,255,0.03); }
+        nav .brand { font-weight: 700; font-size: 1.2rem; }
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            background: #2d8a4e;
+            color: #fff;
+            z-index: 1000;
+            animation: fadeout 0.5s ease 2.5s forwards;
+        }
+        @keyframes fadeout { to { opacity: 0; transform: translateY(10px); } }
+        table { margin-bottom: 0; }
+        table td, table th { padding: 0.5rem 0.75rem; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><a href="/" class="brand">hooksmith</a></li>
+        </ul>
+        <ul>
+            <li class="text-muted">webhook relay + replay</li>
+        </ul>
+    </nav>
+    <main class="container-fluid">
+        {% block content %}{% endblock %}
+    </main>
+    <div id="toast-container"></div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
